@@ -1,6 +1,7 @@
-open Base
+open Ppx_helpers.Base_lite
 open Ppxlib
 open Ast_builder.Default
+open Ppxlib_jane
 
 (* The scope in which to find [Optional_syntax]. [From_module] means using
    module.Optional_syntax.Optional_syntax *)
@@ -85,7 +86,7 @@ let expand_matched_expr ~(module_ : longident loc option) matched_expr =
 
 let optional_syntax_str = "Optional_syntax"
 
-let optional_syntax ~module_ : Longident.t =
+let optional_syntax ~module_ : longident =
   match (module_ : module_scope) with
   | Use_optional_syntax -> Lident optional_syntax_str
   | Use_optional_syntax_optional_syntax ->
@@ -96,7 +97,7 @@ let optional_syntax ~module_ : Longident.t =
 let eoperator ~loc ~(scope_and_locality : scope_and_locality) ~mangle_local func =
   let { module_; local } = scope_and_locality in
   let func = if local && mangle_local then func ^ "__local" else func in
-  let lid : Longident.t = Ldot (optional_syntax ~module_, func) in
+  let lid : longident = Ldot (optional_syntax ~module_, func) in
   pexp_ident ~loc (Located.mk ~loc lid)
 ;;
 
